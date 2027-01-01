@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10110f">
+  <title>RE:PLAY | MUSIC × DIARY</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #10110f;
+      --panel: #191b17;
+      --panel-2: #20231d;
+      --line: #34382e;
+      --text: #f2f4ec;
+      --muted: #9da394;
+      --lime: #c8ff35;
+      --lime-dark: #9fcf20;
+      --danger: #ff7272;
+      --radius: 18px;
+      --shadow: 0 18px 60px rgba(0,0,0,.28);
+    }
+
+    * { box-sizing: border-box; }
+    html { min-height: 100%; background: var(--bg); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 80% -10%, rgba(200,255,53,.10), transparent 34rem),
+        var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Noto Sans JP", sans-serif;
+      line-height: 1.55;
+    }
+    button, input, textarea, select { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, a:focus-visible {
+      outline: 2px solid var(--lime);
+      outline-offset: 3px;
+    }
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); }
+    .lime { color: var(--lime); }
+    .wrap { width: min(1120px, calc(100% - 36px)); margin: 0 auto; }
+
+    .brand { display: inline-flex; align-items: center; gap: 10px; }
+    .brand-mark {
+      display: grid; place-items: center; width: 34px; height: 34px;
+      border: 1px solid rgba(200,255,53,.55); border-radius: 10px;
+      color: var(--lime); font-size: 19px; font-weight: 900;
+      transform: rotate(-5deg);
+    }
+    .brand-name { font-weight: 900; letter-spacing: .17em; font-size: 16px; }
+    .eyebrow { color: var(--lime); font-size: 10px; font-weight: 800; letter-spacing: .22em; }
+
+    /* Login */
+    .login-screen { min-height: 100vh; display: grid; place-items: center; padding: 28px 18px; }
+    .login-shell { width: min(430px, 100%); }
+    .login-top { margin-bottom: 42px; text-align: center; }
+    .login-top .brand { justify-content: center; }
+    .login-top h1 { margin: 28px 0 5px; font-size: clamp(34px, 10vw, 51px); letter-spacing: .12em; line-height: 1.1; }
+    .login-top p { color: var(--muted); font-size: 12px; letter-spacing: .22em; margin: 10px 0 0; }
+    .login-card, .panel {
+      background: linear-gradient(145deg, rgba(255,255,255,.035), transparent 60%), var(--panel);
+      border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+    }
+    .login-card { padding: 26px; }
+    .login-card h2 { font-size: 18px; margin: 0 0 5px; }
+    .login-card .sub { color: var(--muted); font-size: 12px; margin: 0 0 22px; }
+    .field { display: grid; gap: 7px; margin-bottom: 15px; }
+    .field label { color: #c5cabc; font-size: 12px; font-weight: 700; }
+    .input, .textarea, .select {
+      width: 100%; border: 1px solid var(--line); background: #11130f; color: var(--text);
+      border-radius: 11px; padding: 13px 14px; min-height: 48px;
+    }
+    .textarea { min-height: 142px; resize: vertical; }
+    .input::placeholder, .textarea::placeholder { color: #697061; }
+    .btn {
+      border: 1px solid transparent; border-radius: 11px; padding: 12px 16px;
+      font-weight: 800; transition: transform .15s, background .15s, border-color .15s;
+    }
+    .btn:active { transform: scale(.98); }
+    .btn-primary { color: #14170d; background: var(--lime); }
+    .btn-primary:hover { background: #d8ff77; }
+    .btn-secondary { color: var(--text); background: #252920; border-color: #3a4031; }
+    .btn-secondary:hover { border-color: var(--lime-dark); }
+    .btn-quiet { background: transparent; color: var(--muted); border-color: var(--line); }
+    .btn-danger { color: #ffdada; background: rgba(255,114,114,.1); border-color: rgba(255,114,114,.35); }
+    .btn-block { display: block; width: 100%; }
+    .login-actions { display: grid; gap: 10px; margin-top: 14px; }
+    .hint { color: var(--muted); font-size: 11px; margin: 18px 2px 0; line-height: 1.7; }
+
+    /* App */
+    .app-header { border-bottom: 1px solid rgba(255,255,255,.07); background: rgba(16,17,15,.82); backdrop-filter: blur(16px); position: sticky; top: 0; z-index: 5; }
+    .header-inner { min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .header-right { display: flex; align-items: center; gap: 10px; }
+    .user-pill { color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 6px 10px; font-size: 11px; }
+    .small-btn { color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 9px; padding: 7px 10px; font-size: 11px; }
+    .main { padding: 34px 0 70px; }
+    .hero { display: flex; justify-content: space-between; align-items: end; gap: 18px; margin-bottom: 26px; }
+    .hero h1 { margin: 7px 0 4px; font-size: clamp(27px, 5vw, 39px); letter-spacing: -.04em; }
+    .hero p { margin: 0; color: var(--muted); font-size: 13px; }
+    .hero-stats { display: flex; gap: 10px; }
+    .stat { min-width: 82px; padding: 11px 14px; border: 1px solid var(--line); border-radius: 13px; background: rgba(255,255,255,.025); }
+    .stat strong { display: block; color: var(--lime); font-size: 21px; line-height: 1.15; }
+    .stat span { color: var(--muted); font-size: 10px; }
+    .tabs { display: flex; gap: 7px; padding: 5px; width: fit-content; border: 1px solid var(--line); border-radius: 13px; background: #151712; margin-bottom: 20px; }
+    .tab { border: 0; border-radius: 9px; color: var(--muted); background: transparent; padding: 9px 14px; font-size: 12px; font-weight: 800; }
+    .tab.active { color: #171a11; background: var(--lime); }
+    .content-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(280px, .9fr); gap: 18px; align-items: start; }
+    .panel { padding: 21px; box-shadow: none; }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 17px; }
+    .panel-head h2 { margin: 0; font-size: 16px; }
+    .panel-head small { color: var(--muted); font-size: 11px; }
+    .divider { border: 0; border-top: 1px solid var(--line); margin: 20px 0; }
+    .search-row { display: flex; gap: 8px; }
+    .search-row .input { min-width: 0; }
+    .search-row .btn { flex: 0 0 auto; }
+    .search-note { color: var(--muted); font-size: 10px; margin: 8px 0 0; }
+    .results { display: grid; gap: 8px; margin-top: 14px; }
+    .track-result { display: grid; grid-template-columns: 56px minmax(0,1fr) auto; align-items: center; gap: 11px; padding: 9px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.02); }
+    .cover { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; background: #2b3025; }
+    .track-title { font-size: 12px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .track-artist { color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .track-album { color: #737c6b; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .select-track { color: var(--lime); background: transparent; border: 1px solid #566331; border-radius: 9px; padding: 7px 9px; font-size: 10px; font-weight: 800; }
+    .selected-track { display: flex; gap: 12px; align-items: center; padding: 11px; border: 1px solid rgba(200,255,53,.32); border-radius: 13px; background: rgba(200,255,53,.055); margin-bottom: 16px; }
+    .selected-track .cover { width: 64px; height: 64px; }
+    .selected-track .track-title { font-size: 13px; }
+    .selected-track .clear-selection { margin-left: auto; align-self: start; }
+    .form-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-two .field { min-width: 0; }
+    .form-actions { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 5px; }
+    .form-actions .btn-primary { flex: 1; }
+    .entry-list { display: grid; gap: 12px; }
+    .entry-card { display: grid; grid-template-columns: 72px minmax(0,1fr); gap: 13px; border: 1px solid var(--line); border-radius: 14px; padding: 11px; background: rgba(255,255,255,.02); }
+    .entry-card .cover { width: 72px; height: 72px; }
+    .entry-date { color: var(--lime); font-size: 10px; font-weight: 800; letter-spacing: .06em; }
+    .entry-title { margin: 3px 0 1px; font-size: 14px; font-weight: 900; }
+    .entry-artist { color: var(--muted); font-size: 11px; }
+    .entry-text { color: #c0c6b8; font-size: 11px; margin: 8px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .entry-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 9px; }
+    .tag { display: inline-block; color: #d6e6a8; background: rgba(200,255,53,.08); border: 1px solid rgba(200,255,53,.18); border-radius: 999px; padding: 3px 8px; font-size: 9px; }
+    .entry-actions { display: flex; gap: 6px; }
+    .entry-actions button { border: 0; background: transparent; color: var(--muted); font-size: 10px; padding: 4px; }
+    .entry-actions button:hover { color: var(--lime); }
+    .empty { padding: 35px 12px; text-align: center; color: var(--muted); border: 1px dashed #414638; border-radius: 13px; font-size: 12px; }
+    .empty strong { color: var(--text); display: block; font-size: 14px; margin-bottom: 5px; }
+    .archive-tools { display: flex; gap: 8px; margin-bottom: 15px; }
+    .archive-tools .input { min-width: 0; }
+    .notice { padding: 11px 13px; border-radius: 11px; border: 1px solid rgba(200,255,53,.23); background: rgba(200,255,53,.055); color: #dce9c1; font-size: 11px; line-height: 1.65; }
+    .footer { margin-top: 38px; color: #687060; text-align: center; font-size: 10px; letter-spacing: .08em; }
+
+    /* Dialog */
+    .modal-backdrop { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 18px; background: rgba(0,0,0,.72); backdrop-filter: blur(7px); }
+    .modal { width: min(430px, 100%); background: #191c16; border: 1px solid #414a32; border-radius: 18px; padding: 24px; box-shadow: 0 25px 90px rgba(0,0,0,.6); }
+    .modal h2 { margin: 0 0 8px; font-size: 19px; }
+    .modal p { margin: 0 0 16px; color: var(--muted); font-size: 12px; }
+    .code-display { padding: 17px 10px; margin: 15px 0; text-align: center; color: var(--lime); background: #0e100c; border: 1px dashed #758b3c; border-radius: 12px; font: 900 23px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .09em; overflow-wrap: anywhere; }
+    .modal-actions { display: grid; gap: 9px; }
+    .toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); z-index: 30; opacity: 0; pointer-events: none; color: #14170d; background: var(--lime); padding: 10px 16px; border-radius: 999px; font-size: 12px; font-weight: 900; transition: .2s; box-shadow: var(--shadow); }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-width: 760px) {
+      .wrap { width: min(100% - 26px, 600px); }
+      .main { padding-top: 25px; }
+      .hero { align-items: start; flex-direction: column; }
+      .hero-stats { width: 100%; }
+      .stat { flex: 1; }
+      .content-grid { grid-template-columns: 1fr; }
+      .header-inner { min-height: 62px; }
+      .user-pill { display: none; }
+      .panel { padding: 16px; }
+    }
+    @media (max-width: 420px) {
+      .login-card { padding: 21px; }
+      .form-two { grid-template-columns: 1fr; gap: 0; }
+      .search-row { flex-direction: column; }
+      .search-row .btn { width: 100%; }
+      .track-result { grid-template-columns: 48px minmax(0,1fr) auto; gap: 8px; }
+      .track-result .cover { width: 48px; height: 48px; }
+      .entry-card { grid-template-columns: 58px minmax(0,1fr); gap: 10px; }
+      .entry-card .cover { width: 58px; height: 58px; }
+    }
+  </style>
+</head>
+<body>
+  <section id="loginScreen" class="login-screen">
+    <div class="login-shell">
+      <div class="login-top">
+        <div class="brand"><span class="brand-mark">R</span><span class="brand-name">RE:PLAY</span></div>
+        <h1>YOUR LIFE.<br><span class="lime">YOUR SOUND.</span></h1>
+        <p>MUSIC × DIARY</p>
+      </div>
+      <div class="login-card">
+        <h2>ログイン</h2>
+        <p class="sub">自分だけの音楽日記を開こう。</p>
+        <form id="loginForm">
+          <div class="field">
+            <label for="loginCode">ログインコード</label>
+            <input class="input" id="loginCode" type="text" autocomplete="off" autocapitalize="characters" placeholder="例：RP-ABCD-EFGH" required>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit">ログインする ↗</button>
+        </form>
+        <div class="login-actions">
+          <button class="btn btn-secondary btn-block" id="issueCodeButton" type="button">＋ 新規ログインコード発行</button>
+        </div>
+        <p class="hint">この試作品では、アカウントと日記は現在のブラウザ内に保存されます。ブラウザのデータを消すと失われることがあるため、定期的にバックアップしてください。</p>
+      </div>
+      <div class="footer">RE:PLAY · KEEP THE MOMENT ALIVE</div>
+    </div>
+  </section>
+
+  <section id="appScreen" class="hidden">
+    <header class="app-header">
+      <div class="wrap header-inner">
+        <div class="brand"><span class="brand-mark">R</span><span class="brand-name">RE:PLAY</span></div>
+        <div class="header-right">
+          <span id="userLabel" class="user-pill">MY ARCHIVE</span>
+          <button class="small-btn" id="exportButton" type="button">バックアップ ↓</button>
+          <button class="small-btn" id="logoutButton" type="button">ログアウト</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main wrap">
+      <div class="hero">
+        <div>
+          <div class="eyebrow">YOUR PERSONAL SOUNDTRACK</div>
+          <h1>音楽と、記憶を残す。</h1>
+          <p>その日に聴いた曲と、そのときの気持ちを記録しよう。</p>
+        </div>
+        <div class="hero-stats">
+          <div class="stat"><strong id="entryCount">0</strong><span>ENTRIES</span></div>
+          <div class="stat"><strong id="artistCount">0</strong><span>ARTISTS</span></div>
+          <div class="stat"><strong id="dayCount">0</strong><span>DAYS</span></div>
+        </div>
+      </div>
+
+      <nav class="tabs" aria-label="メインメニュー">
+        <button class="tab active" data-view="write" type="button">＋ 記録する</button>
+        <button class="tab" data-view="archive" type="button">▤ アーカイブ</button>
+      </nav>
+
+      <section id="writeView" class="content-grid">
+        <div class="panel">
+          <div class="panel-head"><h2>NEW ENTRY / 新しい記録</h2><small id="formMode">CREATE</small></div>
+          <form id="entryForm">
+            <div class="field">
+              <label for="musicQuery">曲を検索</label>
+              <div class="search-row">
+                <input id="musicQuery" class="input" type="search" placeholder="曲名・アーティスト名" autocomplete="off">
+                <button id="musicSearchButton" class="btn btn-secondary" type="button">検索</button>
+              </div>
+              <p class="search-note">iTunes検索を利用。見つからない場合は下の欄に手入力できます。</p>
+            </div>
+            <div id="searchResults" class="results" aria-live="polite"></div>
+            <div id="selectedTrack" class="selected-track hidden"></div>
+            <div class="form-two">
+              <div class="field"><label for="songInput">曲名 *</label><input id="songInput" class="input" maxlength="120" placeholder="Song title" required></div>
+              <div class="field"><label for="artistInput">アーティスト *</label><input id="artistInput" class="input" maxlength="120" placeholder="Artist" required></div>
+            </div>
+            <div class="field"><label for="albumInput">アルバム</label><input id="albumInput" class="input" maxlength="120" placeholder="Album (optional)"></div>
+            <div class="form-two">
+              <div class="field"><label for="dateInput">日付</label><input id="dateInput" class="input" type="date" required></div>
+              <div class="field"><label for="moodInput">気分</label>
+                <select id="moodInput" class="select">
+                  <option value="">選択しない</option><option>最高</option><option>楽しい</option><option>落ち着く</option><option>エモい</option><option>切ない</option><option>集中</option><option>疲れた</option><option>懐かしい</option>
+                </select>
+              </div>
+            </div>
+            <div class="field"><label for="diaryInput">今日の記録</label><textarea id="diaryInput" class="textarea" maxlength="3000" placeholder="どこで聴いた？ 何を思い出した？ どんな一日だった？"></textarea></div>
+            <div class="field"><label for="tagInput">タグ</label><input id="tagInput" class="input" maxlength="40" placeholder="例：帰り道、ライブ、夏"></div>
+            <div class="field"><label for="urlInput">曲のリンク</label><input id="urlInput" class="input" type="url" inputmode="url" placeholder="https://... (optional)"></div>
+            <div class="form-actions">
+              <button class="btn btn-primary" id="saveEntryButton" type="submit">記録を保存する</button>
+              <button class="btn btn-quiet hidden" id="cancelEditButton" type="button">編集をやめる</button>
+              <button class="btn btn-quiet" id="resetFormButton" type="button">クリア</button>
+            </div>
+          </form>
+        </div>
+
+        <aside class="panel">
+          <div class="panel-head"><h2>RECENT / 最近の記録</h2><small>LAST 3</small></div>
+          <div id="recentEntries" class="entry-list"></div>
+          <hr class="divider">
+          <div class="panel-head"><h2>ABOUT RE:PLAY</h2></div>
+          <div class="notice">音楽は、その瞬間の空気まで連れてくる。曲と一緒に日々を残して、自分だけのサウンドトラックを作ろう。</div>
+          <p class="muted" style="font-size:10px;margin:13px 0 0">曲検索：Apple iTunes Search API<br>記録保存：このブラウザのローカルストレージ</p>
+        </aside>
+      </section>
+
+      <section id="archiveView" class="hidden">
+        <div class="panel">
+          <div class="panel-head"><h2>ARCHIVE / すべての記録</h2><small id="archiveTotal">0 ENTRIES</small></div>
+          <div class="archive-tools">
+            <input id="archiveSearch" class="input" type="search" placeholder="曲名・アーティスト・日記を検索">
+            <select id="moodFilter" class="select" style="max-width:135px"><option value="">すべての気分</option><option>最高</option><option>楽しい</option><option>落ち着く</option><option>エモい</option><option>切ない</option><option>集中</option><option>疲れた</option><option>懐かしい</option></select>
+          </div>
+          <div id="archiveEntries" class="entry-list"></div>
+        </div>
+      </section>
+      <div class="footer">MAKE A NOTE OF THE MOMENT. · RE:PLAY</div>
+    </main>
+  </section>
+
+  <div id="modalRoot" class="hidden"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    'use strict';
+
+    // ------------------------------------------------------------
+    // RE:PLAY prototype
+    // NOTE: This is local-only authentication, not secure cloud auth.
+    // ------------------------------------------------------------
+    const STORAGE = {
+      accounts: 'replay.accounts.v1',
+      active: 'replay.activeAccount.v1',
+      entries: (accountId) => `replay.entries.v1.${accountId}`
+    };
+
+    const $ = (selector, root = document) => root.querySelector(selector);
+    const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+    const state = {
+      account: null,
+      entries: [],
+      selectedTrack: null,
+      editingId: null,
+      currentView: 'write',
+      searchRequest: 0
+    };
+
+    function readJSON(key, fallback) {
+      try {
+        const value = localStorage.getItem(key);
+        return value ? JSON.parse(value) : fallback;
+      } catch (error) {
+        console.error('Storage read error:', error);
+        return fallback;
+      }
+    }
+
+    function writeJSON(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+        return true;
+      } catch (error) {
+        console.error('Storage write error:', error);
+        showToast('保存できません。端末の空き容量を確認してください。');
+        return false;
+      }
+    }
+
+    function makeId() {
+      if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+      return 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+    }
+
+    function escapeHTML(value) {
+      return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[char]);
+    }
+
+    function formatDate(value) {
+      if (!value) return '';
+      const parts = value.split('-');
+      return parts.length === 3 ? `${parts[0]}.${parts[1]}.${parts[2]}` : value;
+    }
+
+    function todayString() {
+      const now = new Date();
+      const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+      return local.toISOString().slice(0, 10);
+    }
+
+    function showToast(message) {
+      const toast = $('#toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.remove('show'), 2300);
+    }
+
+    function getAccounts() {
+      const accounts = readJSON(STORAGE.accounts, []);
+      return Array.isArray(accounts) ? accounts : [];
+    }
+
+    function saveEntries() {
+      if (!state.account) return false;
+      return writeJSON(STORAGE.entries(state.account.id), state.entries);
+    }
+
+    function setScreen(isLoggedIn) {
+      $('#loginScreen').classList.toggle('hidden', isLoggedIn);
+      $('#appScreen').classList.toggle('hidden', !isLoggedIn);
+    }
+
+    function generateLoginCode() {
+      const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      const bytes = new Uint8Array(8);
+      if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(bytes);
+      else for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+      const chars = [...bytes].map(byte => alphabet[byte % alphabet.length]);
+      return `RP-${chars.slice(0, 4).join('')}-${chars.slice(4).join('')}`;
+    }
+
+    function createAccount() {
+      const accounts = getAccounts();
+      let code;
+      do { code = generateLoginCode(); }
+      while (accounts.some(account => account.code === code));
+
+      const account = {
+        id: makeId(),
+        code,
+        createdAt: new Date().toISOString()
+      };
+      accounts.push(account);
+      if (!writeJSON(STORAGE.accounts, accounts)) return;
+      showIssuedCode(code);
+    }
+
+    function showIssuedCode(code) {
+      const root = $('#modalRoot');
+      root.innerHTML = `
+        <div class="modal-backdrop" role="presentation">
+          <section class="modal" role="dialog" aria-modal="true" aria-labelledby="issuedTitle">
+            <div class="eyebrow">ACCOUNT CREATED</div>
+            <h2 id="issuedTitle">ログインコードを発行しました</h2>
+            <p>このコードを使ってログインできます。忘れないように、必ずコピーして安全な場所に保管してください。</p>
+            <div class="code-display" id="issuedCodeText">${escapeHTML(code)}</div>
+            <div class="modal-actions">
+              <button class="btn btn-primary btn-block" id="copyCodeButton" type="button">コードをコピー</button>
+              <button class="btn btn-secondary btn-block" id="closeIssuedButton" type="button">ログイン画面へ戻る</button>
+            </div>
+            <p style="margin:14px 0 0;font-size:10px">※この試作品では、このブラウザ内にアカウントが保存されます。別端末との同期には対応していません。</p>
+          </section>
+        </div>`;
+      root.classList.remove('hidden');
+      $('#copyCodeButton').addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(code);
+          showToast('ログインコードをコピーしました');
+        } catch {
+          const range = document.createRange();
+          range.selectNodeContents($('#issuedCodeText'));
+          const selection = window.getSelection();
+          selection.removeAllRanges();
+          selection.addRange(range);
+          showToast('コードを選択しました。コピーしてください');
+        }
+      });
+      $('#closeIssuedButton').addEventListener('click', () => {
+        root.classList.add('hidden');
+        root.innerHTML = '';
+        $('#loginCode').value = code;
+        $('#loginCode').focus();
+      });
+    }
+
+    function login(codeValue) {
+      const normalized = String(codeValue || '').trim().toUpperCase();
+      const account = getAccounts().find(item => item.code === normalized);
+      if (!account) {
+        showToast('コードが見つかりません。入力を確認してください。');
+        return;
+      }
+      state.account = account;
+      state.entries = readJSON(STORAGE.entries(account.id), []);
+      if (!Array.isArray(state.entries)) state.entries = [];
+      localStorage.setItem(STORAGE.active, account.id);
+      $('#userLabel').textContent = `ACCOUNT · ${account.code}`;
+      setScreen(true);
+      resetForm();
+      setView('write');
+      renderAll();
+      showToast('ログインしました');
+    }
+
+    function logout() {
+      state.account = null;
+      state.entries = [];
+      state.selectedTrack = null;
+      state.editingId = null;
+      localStorage.removeItem(STORAGE.active);
+      setScreen(false);
+      $('#loginCode').value = '';
+      showToast('ログアウトしました');
+    }
+
+    // Music search: Apple iTunes Search API (requires internet connection).
+    async function searchMusic() {
+      const query = $('#musicQuery').value.trim();
+      if (!query) { showToast('曲名かアーティスト名を入力してください'); return; }
+      const requestId = ++state.searchRequest;
+      const resultsBox = $('#searchResults');
+      resultsBox.innerHTML = '<div class="empty">曲を検索しています...</div>';
+      $('#musicSearchButton').disabled = true;
+      try {
+        const url = new URL('https://itunes.apple.com/search');
+        url.searchParams.set('term', query);
+        url.searchParams.set('entity', 'song');
+        url.searchParams.set('limit', '10');
+        url.searchParams.set('country', 'JP');
+        const response = await fetch(url.toString());
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        if (requestId !== state.searchRequest) return;
+        renderSearchResults(data.results || []);
+      } catch (error) {
+        console.error('Music search failed:', error);
+        resultsBox.innerHTML = '<div class="empty"><strong>検索できませんでした</strong>通信環境を確認するか、曲名を手入力してください。</div>';
+      } finally {
+        if (requestId === state.searchRequest) $('#musicSearchButton').disabled = false;
+      }
+    }
+
+    function renderSearchResults(tracks) {
+      const box = $('#searchResults');
+      if (!tracks.length) {
+        box.innerHTML = '<div class="empty"><strong>曲が見つかりませんでした</strong>別のキーワードで検索するか、手入力してください。</div>';
+        return;
+      }
+      box.innerHTML = tracks.map((track, index) => `
+        <article class="track-result">
+          <img class="cover" src="${escapeHTML(track.artworkUrl100 || '')}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+          <div style="min-width:0">
+            <div class="track-title">${escapeHTML(track.trackName)}</div>
+            <div class="track-artist">${escapeHTML(track.artistName)}</div>
+            <div class="track-album">${escapeHTML(track.collectionName || '')}</div>
+          </div>
+          <button class="select-track" type="button" data-track-index="${index}">選択</button>
+        </article>`).join('');
+      // Keep the result objects in memory, rather than embedding external data in HTML attributes.
+      state.searchResults = tracks;
+    }
+
+    function selectTrack(index) {
+      const track = (state.searchResults || [])[Number(index)];
+      if (!track) return;
+      state.selectedTrack = {
+        title: track.trackName || '',
+        artist: track.artistName || '',
+        album: track.collectionName || '',
+        artwork: (track.artworkUrl600 || track.artworkUrl100 || '').replace('100x100', '600x600'),
+        url: track.trackViewUrl || '',
+        preview: track.previewUrl || ''
+      };
+      $('#songInput').value = state.selectedTrack.title;
+      $('#artistInput').value = state.selectedTrack.artist;
+      $('#albumInput').value = state.selectedTrack.album;
+      $('#urlInput').value = state.selectedTrack.url;
+      renderSelectedTrack();
+      $('#searchResults').innerHTML = '';
+      showToast('曲を記録に追加しました');
+    }
+
+    function renderSelectedTrack() {
+      const box = $('#selectedTrack');
+      const track = state.selectedTrack;
+      if (!track) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        ${track.artwork ? `<img class="cover" src="${escapeHTML(track.artwork)}" alt="">` : '<div class="cover"></div>'}
+        <div style="min-width:0"><div class="eyebrow">SELECTED TRACK</div><div class="track-title">${escapeHTML(track.title)}</div><div class="track-artist">${escapeHTML(track.artist)}</div></div>
+        <button class="small-btn clear-selection" id="clearTrackButton" type="button">解除</button>`;
+      $('#clearTrackButton').addEventListener('click', () => {
+        state.selectedTrack = null;
+        renderSelectedTrack();
+      });
+    }
+
+    function resetForm() {
+      $('#entryForm').reset();
+      $('#dateInput').value = todayString();
+      state.selectedTrack = null;
+      state.editingId = null;
+      $('#searchResults').innerHTML = '';
+      renderSelectedTrack();
+      $('#formMode').textContent = 'CREATE';
+      $('#saveEntryButton').textContent = '記録を保存する';
+      $('#cancelEditButton').classList.add('hidden');
+    }
+
+    function collectFormData() {
+      const title = $('#songInput').value.trim();
+      const artist = $('#artistInput').value.trim();
+      if (!title || !artist) {
+        showToast('曲名とアーティスト名を入力してください');
+        return null;
+      }
+      const url = $('#urlInput').value.trim();
+      if (url && !/^https:\/\//i.test(url)) {
+        showToast('曲のリンクは https:// から入力してください');
+        return null;
+      }
+      return {
+        title,
+        artist,
+        album: $('#albumInput').value.trim(),
+        date: $('#dateInput').value || todayString(),
+        mood: $('#moodInput').value,
+        diary: $('#diaryInput').value.trim(),
+        tag: $('#tagInput').value.trim().replace(/^#/, ''),
+        url,
+        artwork: state.selectedTrack?.artwork || '',
+        preview: state.selectedTrack?.preview || ''
+      };
+    }
+
+    function saveEntry(event) {
+      event.preventDefault();
+      const formData = collectFormData();
+      if (!formData) return;
+      if (state.editingId) {
+        const index = state.entries.findIndex(entry => entry.id === state.editingId);
+        if (index >= 0) state.entries[index] = { ...state.entries[index], ...formData, updatedAt: new Date().toISOString() };
+      } else {
+        state.entries.unshift({ id: makeId(), ...formData, createdAt: new Date().toISOString() });
+      }
+      if (!saveEntries()) return;
+      resetForm();
+      renderAll();
+      showToast('記録を保存しました');
+    }
+
+    function editEntry(id) {
+      const entry = state.entries.find(item => item.id === id);
+      if (!entry) return;
+      state.editingId = id;
+      state.selectedTrack = entry.artwork ? {
+        title: entry.title, artist: entry.artist, album: entry.album,
+        artwork: entry.artwork, url: entry.url, preview: entry.preview
+      } : null;
+      $('#songInput').value = entry.title || '';
+      $('#artistInput').value = entry.artist || '';
+      $('#albumInput').value = entry.album || '';
+      $('#dateInput').value = entry.date || todayString();
+      $('#moodInput').value = entry.mood || '';
+      $('#diaryInput').value = entry.diary || '';
+      $('#tagInput').value = entry.tag || '';
+      $('#urlInput').value = entry.url || '';
+      $('#formMode').textContent = 'EDIT';
+      $('#saveEntryButton').textContent = '変更を保存する';
+      $('#cancelEditButton').classList.remove('hidden');
+      renderSelectedTrack();
+      setView('write');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function deleteEntry(id) {
+      const entry = state.entries.find(item => item.id === id);
+      if (!entry) return;
+      if (!window.confirm(`「${entry.title}」の記録を削除しますか？\nこの操作は元に戻せません。`)) return;
+      state.entries = state.entries.filter(item => item.id !== id);
+      saveEntries();
+      renderAll();
+      showToast('記録を削除しました');
+    }
+
+    function entryCard(entry) {
+      const cover = entry.artwork
+        ? `<img class="cover" src="${escapeHTML(entry.artwork)}" alt="${escapeHTML(entry.title)}のジャケット" loading="lazy" onerror="this.style.visibility='hidden'">`
+        : '<div class="cover"></div>';
+      const diary = entry.diary ? `<p class="entry-text">${escapeHTML(entry.diary)}</p>` : '';
+      const tag = entry.tag ? `<span class="tag">#${escapeHTML(entry.tag)}</span>` : '';
+      const mood = entry.mood ? `<span class="tag">${escapeHTML(entry.mood)}</span>` : '';
+      const link = entry.url && /^https:\/\//i.test(entry.url)
+        ? `<a href="${escapeHTML(entry.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--lime);font-size:10px;text-decoration:none">曲を開く ↗</a>` : '';
+      return `
+        <article class="entry-card">
+          ${cover}
+          <div style="min-width:0">
+            <div class="entry-date">${escapeHTML(formatDate(entry.date))}</div>
+            <div class="entry-title">${escapeHTML(entry.title)}</div>
+            <div class="entry-artist">${escapeHTML(entry.artist)}${entry.album ? ` · ${escapeHTML(entry.album)}` : ''}</div>
+            ${diary}
+            <div class="entry-meta">
+              <div style="display:flex;gap:5px;flex-wrap:wrap">${mood}${tag}</div>
+              <div class="entry-actions">
+                ${link}
+                <button type="button" data-action="edit" data-id="${escapeHTML(entry.id)}">編集</button>
+                <button type="button" data-action="delete" data-id="${escapeHTML(entry.id)}">削除</button>
+              </div>
+            </div>
+          </div>
+        </article>`;
+    }
+
+    function renderStats() {
+      $('#entryCount').textContent = state.entries.length;
+      $('#artistCount').textContent = new Set(state.entries.map(entry => entry.artist.trim().toLowerCase()).filter(Boolean)).size;
+      $('#dayCount').textContent = new Set(state.entries.map(entry => entry.date).filter(Boolean)).size;
+    }
+
+    function renderRecent() {
+      const box = $('#recentEntries');
+      const recent = [...state.entries].sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || '').localeCompare(a.createdAt || '')).slice(0, 3);
+      box.innerHTML = recent.length
+        ? recent.map(entryCard).join('')
+        : '<div class="empty"><strong>まだ記録がありません</strong>最初の1曲を残してみよう。</div>';
+    }
+
+    function renderArchive() {
+      const query = $('#archiveSearch').value.trim().toLowerCase();
+      const mood = $('#moodFilter').value;
+      const filtered = [...state.entries]
+        .filter(entry => !mood || entry.mood === mood)
+        .filter(entry => !query || [entry.title, entry.artist, entry.album, entry.diary, entry.tag].join(' ').toLowerCase().includes(query))
+        .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || '').localeCompare(a.createdAt || ''));
+      $('#archiveTotal').textContent = `${filtered.length} / ${state.entries.length} ENTRIES`;
+      $('#archiveEntries').innerHTML = filtered.length
+        ? filtered.map(entryCard).join('')
+        : '<div class="empty"><strong>記録が見つかりません</strong>検索条件を変えてみてください。</div>';
+    }
+
+    function renderAll() {
+      renderStats();
+      renderRecent();
+      renderArchive();
+    }
+
+    function setView(view) {
+      state.currentView = view;
+      $('#writeView').classList.toggle('hidden', view !== 'write');
+      $('#archiveView').classList.toggle('hidden', view !== 'archive');
+      $$('.tab').forEach(button => button.classList.toggle('active', button.dataset.view === view));
+      if (view === 'archive') renderArchive();
+    }
+
+    function exportBackup() {
+      const payload = {
+        app: 'RE:PLAY',
+        formatVersion: 1,
+        exportedAt: new Date().toISOString(),
+        entries: state.entries
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = `replay-backup-${todayString()}.json`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(url);
+      showToast('バックアップを書き出しました');
+    }
+
+    // Event listeners
+    $('#loginForm').addEventListener('submit', event => {
+      event.preventDefault();
+      login($('#loginCode').value);
+    });
+    $('#issueCodeButton').addEventListener('click', createAccount);
+    $('#logoutButton').addEventListener('click', logout);
+    $('#exportButton').addEventListener('click', exportBackup);
+    $('#entryForm').addEventListener('submit', saveEntry);
+    $('#musicSearchButton').addEventListener('click', searchMusic);
+    $('#musicQuery').addEventListener('keydown', event => {
+      if (event.key === 'Enter') { event.preventDefault(); searchMusic(); }
+    });
+    $('#searchResults').addEventListener('click', event => {
+      const button = event.target.closest('[data-track-index]');
+      if (button) selectTrack(button.dataset.trackIndex);
+    });
+    $('#cancelEditButton').addEventListener('click', () => { resetForm(); showToast('編集をキャンセルしました'); });
+    $('#resetFormButton').addEventListener('click', resetForm);
+    $$('.tab').forEach(button => button.addEventListener('click', () => setView(button.dataset.view)));
+    $('#archiveSearch').addEventListener('input', renderArchive);
+    $('#moodFilter').addEventListener('change', renderArchive);
+
+    // Delegate edit/delete buttons from both recent entries and archive.
+    document.addEventListener('click', event => {
+      const button = event.target.closest('[data-action][data-id]');
+      if (!button) return;
+      const id = button.dataset.id;
+      if (button.dataset.action === 'edit') editEntry(id);
+      if (button.dataset.action === 'delete') deleteEntry(id);
+    });
+
+    // Restore a previous session on this browser.
+    (function restoreSession() {
+      const activeId = localStorage.getItem(STORAGE.active);
+      const account = getAccounts().find(item => item.id === activeId);
+      if (!account) { setScreen(false); return; }
+      state.account = account;
+      state.entries = readJSON(STORAGE.entries(account.id), []);
+      if (!Array.isArray(state.entries)) state.entries = [];
+      $('#userLabel').textContent = `ACCOUNT · ${account.code}`;
+      setScreen(true);
+      $('#dateInput').value = todayString();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
